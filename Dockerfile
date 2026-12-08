@@ -1,5 +1,7 @@
 FROM php:8.3-apache
-RUN docker-php-ext-install mysqli \
+RUN a2dismod -f mpm_event mpm_worker || true \
+ && a2enmod mpm_prefork \
+ && docker-php-ext-install mysqli \
  && a2enmod headers rewrite \
  && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 COPY . /tmp/src
