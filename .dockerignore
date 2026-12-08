@@ -1,0 +1,6 @@
+.git
+respaldos_locales
+base_de_datos_tienda.sql
+config_local.php
+.env
+*.log

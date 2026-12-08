@@ -14,6 +14,13 @@ if (is_file(__DIR__ . '/config_local.php')) {
     $username = $config['username'];
     $password = $config['password'];
     $port = $config['port'];
+} elseif (getenv('MYSQLHOST')) {
+    // En Railway las credenciales vienen de variables de entorno.
+    $servername = getenv('MYSQLHOST');
+    $database = getenv('MYSQLDATABASE') ?: $database;
+    $username = getenv('MYSQLUSER') ?: $username;
+    $password = getenv('MYSQLPASSWORD') ?: '';
+    $port = (int) (getenv('MYSQLPORT') ?: 3306);
 }
 
 try {
