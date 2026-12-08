@@ -10,7 +10,11 @@ $ok = false;
 for ($i = 0; $i < 30 && !$ok; $i++) {
     try {
         $db->real_connect($host, getenv('MYSQLUSER') ?: 'root', getenv('MYSQLPASSWORD') ?: '',
-            getenv('MYSQLDATABASE') ?: '', (int) (getenv('MYSQLPORT') ?: 3306));
+            null, (int) (getenv('MYSQLPORT') ?: 3306));
+        // La tienda usa su propia base para no mezclarse con otras que haya en el mismo MySQL.
+        $base = preg_replace('/[^A-Za-z0-9_]/', '', getenv('MYSQLDATABASE') ?: 'tienda_abarrotes');
+        $db->query("CREATE DATABASE IF NOT EXISTS `$base` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+        $db->select_db($base);
         $ok = true;
     } catch (Throwable $e) {
         echo "Esperando MySQL...\n";
