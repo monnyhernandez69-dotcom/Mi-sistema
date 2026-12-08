@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Crear cuenta de cliente</title>
+        <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+        <link rel="stylesheet" href="tienda.css" />
+    </head>
+    <body>
+        <main class="registro-contenedor">
+            <a href="login.html">← Volver al inicio de sesión</a>
+            <div class="registro-panel mt-3">
+                <p class="sobre-titulo">BIENVENIDO A TU TIENDA</p>
+                <h1>Crea tu cuenta de cliente</h1>
+                <p>Regístrate para elegir productos, pagar y consultar tus compras.</p>
+                <div id="mensajeRegistro" role="status" hidden></div>
+                <form id="formRegistro">
+                    <label for="nombreRegistro">Nombre completo</label
+                    ><input
+                        id="nombreRegistro"
+                        class="form-control"
+                        maxlength="120"
+                        autocomplete="name"
+                        required
+                    />
+                    <div class="grupo-campos">
+                        <div>
+                            <label for="usuarioRegistro">Usuario</label
+                            ><input
+                                id="usuarioRegistro"
+                                class="form-control"
+                                pattern="[A-Za-z0-9_]{3,60}"
+                                maxlength="60"
+                                autocomplete="username"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="aliasRegistro">¿Cómo te llamamos? (opcional)</label
+                            ><input
+                                id="aliasRegistro"
+                                class="form-control"
+                                maxlength="60"
+                                autocomplete="nickname"
+                            />
+                        </div>
+                    </div>
+                    <label for="correoRegistro">Correo electrónico</label
+                    ><input
+                        id="correoRegistro"
+                        class="form-control"
+                        type="email"
+                        maxlength="120"
+                        autocomplete="email"
+                        required
+                    /><label for="telefonoRegistro">Teléfono</label
+                    ><input
+                        id="telefonoRegistro"
+                        class="form-control"
+                        inputmode="numeric"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        autocomplete="tel"
+                        required
+                    /><label for="claveRegistro">Contraseña</label
+                    ><input
+                        id="claveRegistro"
+                        class="form-control"
+                        type="password"
+                        minlength="8"
+                        maxlength="72"
+                        autocomplete="new-password"
+                        required
+                    />
+                    <p class="nota-tienda">
+                        Usa al menos 8 caracteres, una mayúscula, una minúscula, un número y un
+                        símbolo.
+                    </p>
+                    <label for="confirmacionRegistro">Confirma tu contraseña</label
+                    ><input
+                        id="confirmacionRegistro"
+                        class="form-control"
+                        type="password"
+                        minlength="8"
+                        maxlength="72"
+                        autocomplete="new-password"
+                        required
+                    /><button class="boton-tienda ancho" id="botonRegistro" type="submit" disabled>
+                        Crear mi cuenta
+                    </button>
+                </form>
+                <p class="nota-tienda">
+                    ¿Ya tienes una cuenta? <a href="login.html">Inicia sesión</a>.
+                </p>
+            </div>
+        </main>
+        <script>
+            let tokenRegistro = '';
+            const aviso = (t, error = false) => {
+                const e = document.getElementById('mensajeRegistro');
+                e.hidden = false;
+                e.className = 'mensaje-tienda' + (error ? ' error' : '');
+                e.textContent = t;
+            };
+            async function prepararRegistro() {
+                try {
+                    const r = await fetch('registro.php');
+                    const j = await r.json();
+                    if (!r.ok || !j.success) throw new Error(j.message);
+                    tokenRegistro = j.csrf;
+                    document.getElementById('botonRegistro').disabled = false;
+                } catch (e) {
+                    aviso(e.message || 'No se pudo cargar el registro.', true);
+                }
+            }
+            document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const b = document.getElementById('botonRegistro');
+                b.disabled = true;
+                try {
+                    const datos = { csrf: tokenRegistro };
+                    for (const k of [
+                        'nombre',
+                        'usuario',
+                        'alias',
+                        'correo',
+                        'telefono',
+                        'clave',
+                        'confirmacion',
+                    ])
+                        datos[k] = document.getElementById(k + 'Registro').value;
+                    const r = await fetch('registro.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(datos),
+                    });
+                    const j = await r.json();
+                    if (!r.ok || !j.success) throw new Error(j.message);
+                    document.getElementById('formRegistro').hidden = true;
+                    aviso(j.message);
+                    const a = document.createElement('a');
+                    a.href = 'login.html';
+                    a.className = 'boton-tienda';
+                    a.textContent = 'Iniciar sesión';
+                    document.getElementById('mensajeRegistro').appendChild(a);
+                } catch (e) {
+                    aviso(e.message, true);
+                    b.disabled = false;
+                }
+            });
+            prepararRegistro();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tienda de abarrotes</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css" />
+    <link rel="stylesheet" href="tienda.css" />
+  </head>
+  <body>
+    <header class="tienda-header">
+      <div class="tienda-barra">
+        <a href="cliente.html" class="marca-tienda"
+          ><img src="img/logo.jpg" alt="Logo" /><span id="nombreTienda"
+            >Mi tienda de abarrotes</span
+          ></a
+        >
+        <div class="sesion-cliente">
+          <span id="saludoCliente"></span
+          ><a href="logout.php" class="salir-tienda">Cerrar sesión</a>
+        </div>
+      </div>
+      <nav class="navegacion-cliente" aria-label="Secciones de la tienda">
+        <button data-vista="catalogo" class="activo">Productos</button
+        ><button data-vista="carrito">
+          Mi carrito
+          <span id="contadorCarrito" class="contador">0</span></button
+        ><button data-vista="tarjeta">Pago con tarjeta</button
+        ><button data-vista="transferencia">Pago por transferencia</button
+        ><button data-vista="efectivo">Pago en efectivo</button
+        ><button data-vista="compras">Mis compras</button>
+      </nav>
+    </header>
+    <main class="tienda-contenido">
+      <div id="mensajeTienda" role="status" aria-live="polite" hidden></div>
+      <section id="vista-catalogo" class="vista-tienda">
+        <div class="intro-catalogo">
+          <div>
+            <p class="sobre-titulo">CERCA DE TI, TODOS LOS DÍAS</p>
+            <h1>Lo que necesitas para tu despensa</h1>
+            <p>Busca tus productos, agrégalos al carrito y elige cómo pagar.</p>
+          </div>
+          <div class="sello-catalogo" aria-hidden="true">
+            Tu tienda<br /><strong>de confianza</strong>
+          </div>
+        </div>
+        <div class="buscadores-tienda">
+          <div>
+            <label for="buscarCatalogo">Buscar productos</label
+            ><input
+              id="buscarCatalogo"
+              class="form-control"
+              type="search"
+              placeholder="Nombre, código o descripción..."
+            />
+          </div>
+          <div>
+            <label for="filtroCategoria">Categoría</label
+            ><select id="filtroCategoria" class="form-select">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+        </div>
+        <div class="linea-catalogo">
+          <h2>Productos para ti</h2>
+          <span id="resultadoCatalogo"></span>
+        </div>
+        <div id="gridProductos" class="grid-productos"></div>
+      </section>
+      <section id="vista-carrito" class="vista-tienda" hidden>
+        <div class="encabezado-seccion">
+          <p class="sobre-titulo">TU SELECCIÓN</p>
+          <h1>Mi carrito</h1>
+          <p>Revisa las cantidades antes de elegir tu forma de pago.</p>
+        </div>
+        <div class="carrito-layout">
+          <div id="listaCarrito"></div>
+          <aside class="resumen-compra">
+            <h2>Resumen de compra</h2>
+            <div class="fila-resumen">
+              <span>Artículos</span><strong id="articulosCarrito">0</strong>
+            </div>
+            <div class="fila-resumen total-resumen">
+              <span>Subtotal</span><strong id="subtotalCarrito">$0.00</strong>
+            </div>
+            <p class="nota-tienda">
+              La comisión de tarjeta, si corresponde, se muestra antes de
+              confirmar.
+            </p>
+            <button class="boton-tienda ancho" data-vista="tarjeta">
+              Pagar con tarjeta</button
+            ><button
+              class="boton-tienda secundario ancho"
+              data-vista="transferencia"
+            >
+              Pagar por transferencia</button
+            ><button class="boton-texto ancho" data-vista="efectivo">
+              Pagar en efectivo</button
+            ><button class="boton-texto ancho" id="vaciarCarrito">
+              Vaciar carrito
+            </button>
+          </aside>
+        </div>
+      </section>
+      <section id="vista-tarjeta" class="vista-tienda" hidden>
+        <div class="encabezado-seccion">
+          <p class="sobre-titulo">ELIGE CÓMO PAGAR</p>
+          <h1>Pago con tarjeta</h1>
+          <p>Consulta el banco y el total antes de confirmar tu compra.</p>
+        </div>
+        <div class="pago-layout">
+          <form id="formTarjeta" class="formulario-pago">
+            <div class="tarjeta-visual" aria-hidden="true">
+              <span>MI TIENDA</span><span class="chip-tarjeta"></span
+              ><strong id="numeroVisual">•••• •••• •••• ••••</strong
+              ><small id="bancoVisual">Tu tarjeta</small>
+            </div>
+            <h2>Datos de la tarjeta</h2>
+            <label for="numeroCliente">Número de tarjeta de prueba</label
+            ><input
+              id="numeroCliente"
+              class="form-control"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="19"
+              pattern="[0-9]{15,19}"
+              required
+              placeholder="Escribe el número de prueba"
+            />
+            <div class="dato-detectado">
+              <span>Banco identificado</span
+              ><strong id="bancoDetectado">Pendiente</strong>
+            </div>
+            <div class="grupo-campos">
+              <div>
+                <label for="redCliente">Conexión de prueba</label
+                ><select id="redCliente" class="form-select">
+                  <option value="disponible">Disponible</option>
+                  <option value="sin_red">Sin conexión</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                id="probarTerminal"
+                class="boton-tienda secundario"
+              >
+                Comprobar conexión
+              </button>
+            </div>
+            <p id="estadoTerminalCliente" class="nota-tienda">
+              Comprueba la conexión antes de pagar.
+            </p>
+            <p class="nota-tienda">
+              Pago de prueba. No se realiza un cargo bancario ni se guarda el
+              número completo.
+            </p>
+            <button
+              id="pagarTarjetaCliente"
+              class="boton-tienda ancho"
+              type="submit"
+            >
+              Confirmar pago con tarjeta
+            </button>
+          </form>
+          <aside
+            class="resumen-compra resumen-pago"
+            data-resumen="tarjeta"
+          ></aside>
+        </div>
+      </section>
+      <section id="vista-transferencia" class="vista-tienda" hidden>
+        <div class="encabezado-seccion">
+          <p class="sobre-titulo">TRANSFERENCIA A TU TIENDA</p>
+          <h1>Envía los datos de tu pago</h1>
+          <p>
+            Captura tu tarjeta de origen, revisa el destino y avisa al negocio.
+          </p>
+        </div>
+        <div class="transferencia-diseno">
+          <aside class="transferencia-columna">
+            <div
+              class="tarjeta-visual tarjeta-transferencia"
+              aria-hidden="true"
+            >
+              <div class="tarjeta-transferencia-titulo">
+                <span>CUENTA DE ORIGEN</span><span>↗</span>
+              </div>
+              <span class="chip-tarjeta"></span>
+              <strong id="numeroTransferenciaVisual"
+                >•••• •••• •••• ••••</strong
+              >
+              <div class="tarjeta-transferencia-pie">
+                <span id="titularTransferenciaVisual">Nombre del titular</span
+                ><strong id="bancoTransferenciaVisual">Banco pendiente</strong>
+              </div>
+            </div>
+            <div class="destino-transferencia">
+              <p class="sobre-titulo">EL NEGOCIO RECIBE EN</p>
+              <dl class="cuenta-negocio">
+                <div>
+                  <dt>Beneficiario</dt>
+                  <dd id="beneficiarioNegocio"></dd>
+                </div>
+                <div>
+                  <dt>Banco destino</dt>
+                  <dd id="bancoNegocio"></dd>
+                </div>
+                <div>
+                  <dt id="tipoCuentaNegocio">Cuenta destino</dt>
+                  <dd id="cuentaNegocio"></dd>
+                </div>
+              </dl>
+            </div>
+            <div
+              class="resumen-compra resumen-pago"
+              data-resumen="transferencia"
+            ></div>
+          </aside>
+          <div>
+            <form id="formTransferenciaCliente" class="formulario-pago">
+              <p class="sobre-titulo">1. DATOS DE ORIGEN</p>
+              <h2>¿Desde qué cuenta pagas?</h2>
+              <label for="ordenanteCliente">Titular de la tarjeta</label>
+              <input
+                id="ordenanteCliente"
+                class="form-control"
+                maxlength="120"
+                autocomplete="name"
+                required
+              />
+              <label for="tarjetaOrigenTransferencia"
+                >Número de tarjeta de origen de prueba</label
+              >
+              <input
+                id="tarjetaOrigenTransferencia"
+                class="form-control"
+                inputmode="numeric"
+                maxlength="19"
+                pattern="[0-9]{15,19}"
+                autocomplete="off"
+                placeholder="Escribe de 15 a 19 dígitos"
+                required
+              />
+              <label for="bancoOrigenCliente"
+                >Banco reconocido automáticamente</label
+              >
+              <input
+                id="bancoOrigenCliente"
+                class="form-control"
+                readonly
+                placeholder="Se identifica al escribir tu tarjeta"
+              />
+              <p
+                id="avisoBancoTransferencia"
+                class="nota-tienda"
+                aria-live="polite"
+              >
+                Escribe los primeros dígitos para reconocer el banco.
+              </p>
+              <hr />
+              <p class="sobre-titulo">2. DATOS DEL MOVIMIENTO</p>
+              <div class="grupo-campos">
+                <div>
+                  <label for="importeTransferenciaCliente"
+                    >Importe de la compra</label
+                  ><input
+                    id="importeTransferenciaCliente"
+                    class="form-control"
+                    readonly
+                  />
+                </div>
+                <div>
+                  <label for="fechaTransferenciaCliente">Fecha y hora</label
+                  ><input
+                    id="fechaTransferenciaCliente"
+                    type="datetime-local"
+                    class="form-control"
+                    required
+                  />
+                </div>
+              </div>
+              <label for="conceptoCliente">Concepto de la transferencia</label>
+              <input
+                id="conceptoCliente"
+                class="form-control"
+                maxlength="40"
+                placeholder="Compra de abarrotes"
+                required
+              />
+              <label for="referenciaCliente"
+                >Referencia numérica (opcional)</label
+              >
+              <input
+                id="referenciaCliente"
+                class="form-control"
+                inputmode="numeric"
+                pattern="[0-9]{1,7}"
+                maxlength="7"
+                placeholder="Se asigna una si lo dejas vacío"
+              />
+              <p class="nota-tienda">
+                Al enviar se genera un folio de prueba. El negocio recibirá un
+                aviso y verificará la recepción. No se hace un cargo bancario
+                real y no se guarda tu número completo.
+              </p>
+              <button
+                id="revisarTransferenciaCliente"
+                type="submit"
+                class="boton-tienda ancho"
+              >
+                Revisar transferencia
+              </button>
+            </form>
+            <div
+              id="revisionTransferenciaCliente"
+              class="formulario-pago revision-transferencia"
+              hidden
+            >
+              <p class="sobre-titulo">3. CONFIRMA EL ENVÍO DEL AVISO</p>
+              <h2>Revisa tu transferencia</h2>
+              <div id="datosRevisionTransferencia"></div>
+              <label class="casilla-tienda"
+                ><input id="confirmarTransferenciaCliente" type="checkbox" />
+                Revisé el origen, el destino y el importe.</label
+              >
+              <button
+                id="enviarTransferenciaCliente"
+                type="button"
+                class="boton-tienda ancho"
+                disabled
+              >
+                Enviar transferencia y avisar al negocio
+              </button>
+              <button
+                id="editarTransferenciaCliente"
+                type="button"
+                class="boton-texto ancho"
+              >
+                Editar datos
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="vista-efectivo" class="vista-tienda" hidden>
+        <div class="encabezado-seccion">
+          <p class="sobre-titulo">ELIGE CÓMO PAGAR</p>
+          <h1>Pago en efectivo</h1>
+          <p>Revisa el total y consulta tu cambio.</p>
+        </div>
+        <div class="pago-layout">
+          <form id="formEfectivoCliente" class="formulario-pago">
+            <h2>Importe recibido</h2>
+            <label for="recibidoCliente">Efectivo (prueba)</label
+            ><input
+              id="recibidoCliente"
+              class="form-control"
+              type="number"
+              min="0"
+              step="0.01"
+              max="99999999.99"
+              required
+            />
+            <div class="dato-detectado">
+              <span>Cambio</span><strong id="cambioCliente">$0.00</strong>
+            </div>
+            <p class="nota-tienda">
+              El importe debe cubrir el total. Pago de prueba: no se registra
+              una entrega real de efectivo.
+            </p>
+            <button class="boton-tienda ancho" type="submit">
+              Confirmar pago en efectivo
+            </button>
+          </form>
+          <aside
+            class="resumen-compra resumen-pago"
+            data-resumen="efectivo"
+          ></aside>
+        </div>
+      </section>
+      <section id="vista-compras" class="vista-tienda" hidden>
+        <div class="encabezado-seccion">
+          <p class="sobre-titulo">TUS TICKETS</p>
+          <h1>Mis compras</h1>
+          <p>
+            Consulta tus productos, la forma de pago y el ticket de cada compra.
+          </p>
+        </div>
+        <div id="historialCliente"></div>
+        <div id="detalleCompraCliente"></div>
+      </section>
+    </main>
+    <footer class="pie-tienda">
+      Tu tienda de abarrotes · Productos para todos los días
+    </footer>
+    <script src="cliente.js"></script>
+  </body>
+</html>

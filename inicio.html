@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <title>Mi Sistema</title>
+
+        <!-- Estilos -->
+        <link href="vendor/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="estilos.css?v=4" />
+    </head>
+
+    <body class="bg-light" onload="cargarSesion()">
+        <!-- Menú -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <!-- Logo -->
+                <span class="navbar-brand">
+                    <img src="img/logo.jpg" alt="Logo del sistema" class="logo-menu" />
+                </span>
+
+                <!-- Opciones -->
+                <div class="navbar-nav">
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link"
+                        onclick="mostrar('productos')"
+                    >
+                        Productos
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-admin d-none"
+                        onclick="mostrar('empleados')"
+                    >
+                        Empleados
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-admin d-none"
+                        onclick="mostrar('usuarios')"
+                    >
+                        Clientes
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-ventas d-none"
+                        onclick="mostrar('ventas')"
+                    >
+                        Ventas
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-ventas d-none"
+                        onclick="mostrar('devoluciones')"
+                    >
+                        Devoluciones
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-ventas d-none"
+                        onclick="mostrar('garantias')"
+                    >
+                        Garantía
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-admin d-none"
+                        onclick="mostrar('reportes')"
+                    >
+                        Reportes
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-link nav-link solo-admin d-none"
+                        onclick="mostrar('categorias')"
+                    >
+                        Categorías</button
+                    ><button
+                        type="button"
+                        class="btn btn-link nav-link solo-admin d-none"
+                        onclick="mostrar('configuracion')"
+                    >
+                        Mi tienda
+                    </button>
+                </div>
+
+                <!-- Sesión -->
+                <span id="bienvenida" class="text-white"></span>
+
+                <a href="logout.php" class="btn btn-outline-light btn-sm"> Cerrar sesión </a>
+            </div>
+        </nav>
+
+        <!-- Apartados -->
+        <main class="container py-4">
+            <!-- Empleados -->
+            <section id="empleados" class="modulo d-none">
+                <h2>Empleados</h2>
+                <p class="text-muted">Gestiona la información de tu tienda.</p>
+
+                <!-- Formulario de empleados -->
+                <form
+                    id="form-empleado"
+                    class="row g-3 card card-body mb-4"
+                    onsubmit="
+                        event.preventDefault();
+                        guardarCuenta('empleado');
+                    "
+                >
+                    <div class="col-md-6">
+                        <label>Usuario</label>
+                        <input name="usuario" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Alias</label>
+                        <input name="alias" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Clave</label>
+                        <input name="clave" type="password" class="form-control" />
+                        <small>
+                            Mínimo 8 caracteres, mayúscula, minúscula, número y carácter especial.
+                            Al editar, déjala vacía para conservarla.
+                        </small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Teléfono</label>
+                        <input name="telefono" type="tel" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Correo</label>
+                        <input name="correo" type="email" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Sexo</label>
+                        <select name="sexo" class="form-select" required>
+                            <option value="">Selecciona</option>
+                            <option>Femenino</option>
+                            <option>Masculino</option>
+                            <option>Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label>Tipo de cuenta</label>
+                        <select name="rol" class="form-select" required>
+                            <option value="empleado">Empleado</option>
+                            <option value="administrador">Administrador</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Guardar empleado</button>
+                    </div>
+                </form>
+
+                <!-- Tabla de empleados -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Alias</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Sexo</th>
+                                <th>Rol</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabla-empleado"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- clientes -->
+            <section id="usuarios" class="modulo d-none">
+                <h2>Clientes registrados</h2>
+                <p class="text-muted">
+                    Los clientes crean su cuenta desde el registro de la tienda. Aquí puedes
+                    consultar sus datos y fecha de alta.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Nombre</th>
+                                <th>Alias</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Fecha de registro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-usuario"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Productos -->
+            <section id="productos" class="modulo d-none">
+                <h2>Productos</h2>
+                <p class="text-muted">Gestiona la información de tu tienda.</p>
+                <p class="text-muted">Administrador: agregar, modificar y eliminar.</p>
+                <p class="text-muted">
+                    Empleado: agregar y modificar. Los clientes compran desde su catálogo.
+                </p>
+
+                <!-- Formulario de productos -->
+                <form
+                    id="formProducto"
+                    class="row g-3 card card-body mb-4"
+                    onsubmit="
+                        event.preventDefault();
+                        guardarProducto();
+                    "
+                >
+                    <div class="col-md-6">
+                        <label>Código de barras</label>
+                        <input name="cod_barras" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Nombre del producto</label>
+                        <input name="nombre" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="categoriaProducto">Categoría</label
+                        ><select id="categoriaProducto" name="id_categoria" class="form-select">
+                            <option value="0">Sin categoría</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Cantidad</label>
+                        <input
+                            name="cantidad"
+                            type="number"
+                            min="0"
+                            class="form-control"
+                            required
+                        />
+                    </div>
+
+                    <div class="col-md-8">
+                        <label>Proveedores</label>
+                        <input name="proveedores" class="form-control" required />
+                    </div>
+
+                    <div class="col-12">
+                        <label>Especificaciones</label>
+                        <textarea
+                            name="especificaciones"
+                            class="form-control"
+                            rows="3"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Fecha de caducidad</label>
+                        <input name="fecha_caducidad" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Costo de compra</label>
+                        <input
+                            name="costo_compra"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            class="form-control"
+                            required
+                        />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Costo de venta</label>
+                        <input
+                            name="costo_venta"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            class="form-control"
+                            required
+                        />
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Guardar producto</button>
+                    </div>
+                </form>
+
+                <!-- Tabla de productos -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Cantidad</th>
+                                <th>Proveedor</th>
+                                <th>Especificaciones</th>
+                                <th>Caducidad</th>
+                                <th>Compra</th>
+                                <th>Venta</th>
+                                <th id="thAcciones">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabla-productos"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="ventas" class="modulo d-none"></section>
+
+            <section id="devoluciones" class="modulo d-none"></section>
+            <section id="garantias" class="modulo d-none"></section>
+            <section id="reportes" class="modulo d-none"></section>
+            <section id="categorias" class="modulo d-none"></section>
+            <section id="configuracion" class="modulo d-none"></section>
+        </main>
+
+        <!-- Funciones del sistema -->
+        <script src="app.js"></script>
+
+        <script src="posventa.js"></script>
+        <script src="gestion_tienda.js"></script>
+        <script src="avisos_transferencia.js"></script>
+    </body>
+</html>

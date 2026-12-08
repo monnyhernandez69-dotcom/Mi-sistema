@@ -1,0 +1,10 @@
+<?php
+/* Copia este archivo como config_local.php y pon los datos de tu MySQL.
+   config_local.php no se sube a Git. El instalador (instalar.php) también lo genera. */
+return [
+    'host' => 'localhost',
+    'database' => 'base_de_datos_a',
+    'username' => 'root',
+    'password' => '',
+    'port' => 3306,
+];

@@ -1,0 +1,4 @@
+# Protege archivos de instalación y datos frente a descargas HTTP.
+<FilesMatch "(?i)(\.sql$|\.lock$|\.txt$|^config_local\.php$)">
+    Require all denied
+</FilesMatch>

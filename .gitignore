@@ -1,0 +1,40 @@
+# Credenciales y configuración local
+config_local.php
+config_local.php.tmp
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencias instalables y cachés
+node_modules/
+.cache/
+.phpunit.result.cache
+
+# Logs, sesiones, temporales y respaldos
+*.log
+error_log
+*.tmp
+*.bak
+*.swp
+sess_*
+*.zip
+*.rar
+*.7z
+
+# Respaldos y volcados con datos reales (se conservan solo en local)
+respaldos_locales/
+base_de_datos_tienda.sql
+
+# Pruebas locales y documentos privados de clientes
+pruebas_locales/
+test_*.php
+comprobantes/
+uploads/
+
+# Sistema y editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
